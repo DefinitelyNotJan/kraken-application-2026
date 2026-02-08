@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Jan Lönnqvist · Senior Brand Designer · Kraken</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --purple: #7B3FE4;
+            --purple-bright: #A855F7;
+            --purple-dark: #5B21B6;
+            --lilac: #C4B5FD;
+            --cyan: #22D3EE;
+            --pink: #EC4899;
+            --dark: #030014;
+            --dark-purple: #0F0720;
+            --dark-card: #0A0515;
+            --panel: #080312;
+            --white: #FAFAFA;
+            --gray: #71717A;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--purple) var(--dark);
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* BACKGROUND CANVAS */
+        #bgCanvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* PRELOADER */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: var(--dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-core {
+            position: relative;
+            width: 180px;
+            height: 180px;
+        }
+
+        .loader-ring {
+            position: absolute;
+            inset: 0;
+            border: 2px solid transparent;
+            border-top-color: var(--purple);
+            border-radius: 50%;
+            animation: ringRotate 1s linear infinite;
+        }
+
+        .loader-ring:nth-child(2) {
+            inset: 15px;
+            border-top-color: var(--cyan);
+            animation-duration: 1.5s;
+            animation-direction: reverse;
+        }
+
+        .loader-ring:nth-child(3) {
+            inset: 30px;
+            border-top-color: var(--pink);
+            animation-duration: 2s;
+        }
+
+        @keyframes ringRotate { to { transform: rotate(360deg); } }
+
+        .loader-eye {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, var(--purple-bright) 0%, var(--purple) 50%, transparent 70%);
+            border-radius: 50%;
+            animation: eyePulse 1.5s ease-in-out infinite;
+        }
+
+        .loader-eye::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: var(--white);
+            border-radius: 50%;
+            box-shadow: 0 0 30px var(--white);
+        }
+
+        @keyframes eyePulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+        }
+
+        .loader-text {
+            position: absolute;
+            bottom: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--purple);
+            letter-spacing: 0.5em;
+        }
+
+        #preloader.done {
+            animation: preloaderSplit 1.2s var(--ease) forwards;
+        }
+
+        @keyframes preloaderSplit {
+            0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+            100% { clip-path: polygon(50% 0, 50% 0, 50% 100%, 50% 100%); }
+        }
+
+        /* CURSOR */
+        .cursor-dot {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--white);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99998;
+            mix-blend-mode: difference;
+            transition: transform 0.2s var(--ease);
+        }
+
+        .cursor-dot.hover { transform: scale(5); }
+
+        .cursor-ring {
+            position: fixed;
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--purple);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 99997;
+            opacity: 0.5;
+        }
+
+        /* FIXED SIDEBAR NAV */
+        .side-nav {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 80px;
+            background: rgba(8, 3, 18, 0.9);
+            border-right: 1px solid rgba(123, 63, 228, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 32px 0;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        .side-logo {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            color: var(--purple-bright);
+        }
+
+        .side-dots {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .side-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--gray);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.4s var(--ease);
+        }
+
+        .side-dot.active {
+            background: var(--purple);
+            box-shadow: 0 0 20px var(--purple);
+            height: 30px;
+            border-radius: 5px;
+        }
+
+        .side-contact {
+            writing-mode: vertical-rl;
+            font-size: 11px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .side-contact:hover { color: var(--white); }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 80px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* HERO */
+        .hero {
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 8vw;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--cyan);
+            letter-spacing: 0.3em;
+            margin-bottom: 24px;
+            opacity: 0;
+            transform: translateX(-30px);
+            animation: slideRight 0.8s var(--ease) 2.8s forwards;
+        }
+
+        @keyframes slideRight {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .hero-title {
+            font-size: clamp(48px, 8vw, 100px);
+            font-weight: 700;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            margin-bottom: 32px;
+        }
+
+        .hero-title .line {
+            display: block;
+            overflow: hidden;
+        }
+
+        .hero-title .line span {
+            display: inline-block;
+            transform: translateY(110%);
+            animation: lineUp 1s var(--ease-out) forwards;
+        }
+
+        .hero-title .line:nth-child(1) span { animation-delay: 2.9s; }
+        .hero-title .line:nth-child(2) span { animation-delay: 3.1s; }
+        .hero-title .line:nth-child(3) span { animation-delay: 3.3s; }
+
+        @keyframes lineUp { to { transform: translateY(0); } }
+
+        .hero-title .accent { color: var(--purple-bright); }
+
+        .hero-sub {
+            font-size: 18px;
+            color: var(--gray);
+            line-height: 1.7;
+            max-width: 400px;
+            opacity: 0;
+            animation: fadeIn 1s var(--ease) 3.6s forwards;
+        }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+
+        .hero-cta {
+            margin-top: 48px;
+            display: flex;
+            gap: 16px;
+            opacity: 0;
+            animation: fadeIn 1s var(--ease) 3.8s forwards;
+        }
+
+        .btn {
+            padding: 18px 36px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: all 0.4s var(--ease);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--purple);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--purple-bright);
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(123, 63, 228, 0.4);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--white);
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--purple);
+            background: rgba(123, 63, 228, 0.1);
+        }
+
+        /* HERO RIGHT - DASHBOARD PANEL */
+        .hero-right {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dashboard-panel {
+            width: 90%;
+            height: 75%;
+            background: rgba(8, 3, 18, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(123, 63, 228, 0.2);
+            border-radius: 12px;
+            padding: 32px;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 24px;
+            position: relative;
+            opacity: 0;
+            transform: translateX(50px) rotateY(-10deg);
+            animation: panelIn 1.2s var(--ease-out) 3.2s forwards;
+            transform-style: preserve-3d;
+        }
+
+        @keyframes panelIn {
+            to { opacity: 1; transform: translateX(0) rotateY(0); }
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(123, 63, 228, 0.1);
+        }
+
+        .panel-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--gray);
+            letter-spacing: 0.2em;
+        }
+
+        .panel-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--cyan);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--cyan);
+            border-radius: 50%;
+            animation: statusPulse 2s ease infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 10px var(--cyan); }
+            50% { opacity: 0.5; box-shadow: 0 0 20px var(--cyan); }
+        }
+
+        .panel-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: rgba(123, 63, 228, 0.05);
+            border: 1px solid rgba(123, 63, 228, 0.1);
+            border-radius: 8px;
+            padding: 24px;
+            transition: all 0.4s var(--ease);
+        }
+
+        .stat-card:hover {
+            border-color: var(--purple);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(123, 63, 228, 0.2);
+        }
+
+        .stat-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--gray);
+            letter-spacing: 0.15em;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--purple-bright), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-value .suffix {
+            font-size: 16px;
+            -webkit-text-fill-color: var(--gray);
+        }
+
+        .panel-footer {
+            display: flex;
+            gap: 12px;
+        }
+
+        .panel-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            padding: 8px 14px;
+            background: rgba(123, 63, 228, 0.1);
+            border: 1px solid rgba(123, 63, 228, 0.2);
+            border-radius: 4px;
+            color: var(--lilac);
+        }
+
+        /* HORIZONTAL SCROLL SECTION */
+        .h-scroll-container {
+            position: relative;
+            height: 100vh;
+        }
+
+        .h-scroll-track {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .h-scroll-content {
+            display: flex;
+            gap: 60px;
+            padding: 0 120px;
+            will-change: transform;
+        }
+
+        .h-card {
+            flex-shrink: 0;
+            width: 500px;
+            background: rgba(8, 3, 18, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(123, 63, 228, 0.15);
+            border-radius: 16px;
+            padding: 48px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s var(--ease);
+        }
+
+        .h-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--purple), var(--cyan));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.5s var(--ease);
+        }
+
+        .h-card:hover::before { transform: scaleX(1); }
+
+        .h-card:hover {
+            border-color: var(--purple);
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .h-card-year {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--cyan);
+            margin-bottom: 16px;
+        }
+
+        .h-card-company {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .h-card-role {
+            font-size: 14px;
+            color: var(--purple-bright);
+            margin-bottom: 24px;
+        }
+
+        .h-card-desc {
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--gray);
+            margin-bottom: 32px;
+        }
+
+        .h-card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .h-tag {
+            font-size: 11px;
+            padding: 8px 16px;
+            background: rgba(123, 63, 228, 0.1);
+            border: 1px solid rgba(123, 63, 228, 0.2);
+            border-radius: 100px;
+            transition: all 0.3s;
+        }
+
+        .h-card:hover .h-tag {
+            background: rgba(34, 211, 238, 0.1);
+            border-color: rgba(34, 211, 238, 0.3);
+        }
+
+        .h-scroll-progress {
+            position: absolute;
+            bottom: 60px;
+            left: 120px;
+            right: 120px;
+            height: 2px;
+            background: rgba(123, 63, 228, 0.2);
+            border-radius: 2px;
+        }
+
+        .h-scroll-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--purple), var(--cyan));
+            border-radius: 2px;
+            transition: width 0.1s;
+        }
+
+        /* SECTION HEADER */
+        .section-head {
+            padding: 120px 8vw 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .section-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--cyan);
+            letter-spacing: 0.3em;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: clamp(36px, 6vw, 72px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+        }
+
+        .section-title .dim { color: var(--gray); }
+
+        .section-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 48px;
+            font-weight: 700;
+            color: rgba(123, 63, 228, 0.2);
+        }
+
+        /* SPLIT SECTION */
+        .split-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        .split-left {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 8vw;
+            background: rgba(8, 3, 18, 0.7);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(123, 63, 228, 0.1);
+        }
+
+        .split-title {
+            font-size: clamp(40px, 6vw, 80px);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            margin-bottom: 32px;
+        }
+
+        .split-title .gradient {
+            background: linear-gradient(135deg, var(--purple-bright), var(--cyan), var(--pink));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 6s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .split-text {
+            font-size: 18px;
+            color: var(--gray);
+            line-height: 1.8;
+            max-width: 400px;
+        }
+
+        .split-right {
+            padding: 120px 8vw;
+            display: flex;
+            flex-direction: column;
+            gap: 80px;
+        }
+
+        .split-item {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s var(--ease-out);
+        }
+
+        .split-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .split-item-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, rgba(123, 63, 228, 0.2), rgba(34, 211, 238, 0.1));
+            border: 1px solid rgba(123, 63, 228, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 24px;
+        }
+
+        .split-item-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .split-item-text {
+            font-size: 15px;
+            color: var(--gray);
+            line-height: 1.8;
+        }
+
+        /* BENTO GRID */
+        .bento-section {
+            padding: 120px 8vw;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(3, 180px);
+            gap: 16px;
+        }
+
+        .bento-item {
+            background: rgba(8, 3, 18, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(123, 63, 228, 0.1);
+            border-radius: 16px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s var(--ease);
+        }
+
+        .bento-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(123, 63, 228, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .bento-item:hover {
+            border-color: var(--purple);
+            transform: scale(1.02);
+            z-index: 10;
+        }
+
+        .bento-item:hover::after { opacity: 1; }
+
+        .bento-item:nth-child(1) { grid-column: span 2; }
+        .bento-item:nth-child(2) { grid-column: span 1; grid-row: span 2; }
+        .bento-item:nth-child(3) { grid-column: span 1; }
+        .bento-item:nth-child(4) { grid-column: span 1; }
+        .bento-item:nth-child(5) { grid-column: span 2; }
+        .bento-item:nth-child(6) { grid-column: span 1; }
+        .bento-item:nth-child(7) { grid-column: span 1; }
+        .bento-item:nth-child(8) { grid-column: span 2; }
+
+        .bento-icon { font-size: 28px; }
+
+        .bento-label {
+            font-size: 18px;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bento-item:nth-child(2) {
+            background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+        }
+
+        .bento-item:nth-child(2) .bento-label { font-size: 28px; }
+
+        /* DIAGONAL SECTION */
+        .diagonal-section {
+            position: relative;
+            padding: 200px 0;
+            margin: 100px 0;
+        }
+
+        .diagonal-bg {
+            position: absolute;
+            inset: 0;
+            background: rgba(8, 3, 18, 0.8);
+            backdrop-filter: blur(10px);
+            transform: skewY(-5deg);
+            transform-origin: top left;
+            z-index: -1;
+        }
+
+        .diagonal-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 8vw;
+            text-align: center;
+        }
+
+        .manifesto-text {
+            font-size: clamp(24px, 4vw, 48px);
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .manifesto-text .word {
+            display: inline-block;
+            opacity: 0.15;
+            transition: all 0.5s var(--ease);
+            margin: 0 0.08em;
+        }
+
+        .manifesto-text .word.active {
+            opacity: 1;
+            color: var(--white);
+        }
+
+        .manifesto-text .word.highlight.active {
+            background: linear-gradient(135deg, var(--purple-bright), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* CTA */
+        .cta-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 8vw;
+            position: relative;
+        }
+
+        .cta-panel {
+            background: rgba(8, 3, 18, 0.9);
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(123, 63, 228, 0.2);
+            border-radius: 24px;
+            padding: 80px;
+            text-align: center;
+            max-width: 800px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-panel::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, var(--purple), var(--cyan), var(--pink), var(--purple));
+            background-size: 400% 400%;
+            border-radius: 26px;
+            z-index: -1;
+            animation: borderGlow 8s ease infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .cta-title {
+            font-size: clamp(40px, 8vw, 80px);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            margin-bottom: 24px;
+        }
+
+        .cta-title .gradient {
+            background: linear-gradient(135deg, var(--purple-bright), var(--cyan), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cta-sub {
+            font-size: 18px;
+            color: var(--gray);
+            margin-bottom: 48px;
+        }
+
+        .cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 24px 56px;
+            background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+            color: var(--white);
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.5s var(--ease);
+            box-shadow: 0 0 40px rgba(123, 63, 228, 0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 30px 60px rgba(123, 63, 228, 0.5);
+        }
+
+        .cta-links {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 48px;
+        }
+
+        .cta-link {
+            font-size: 14px;
+            color: var(--gray);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .cta-link:hover { color: var(--purple-bright); }
+
+        /* FOOTER */
+        footer {
+            padding: 40px 8vw;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(123, 63, 228, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-left {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .footer-right {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--gray);
+        }
+
+        /* SCROLL ANIMATIONS */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: all 1s var(--ease-out);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* GRAIN OVERLAY */
+        .grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 10000;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .side-nav { display: none; }
+            .main { margin-left: 0; }
+            .hero { grid-template-columns: 1fr; }
+            .hero-right { display: none; }
+            .split-section { grid-template-columns: 1fr; }
+            .split-left { position: relative; height: auto; padding: 100px 8vw; }
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+            .bento-item:nth-child(n) { grid-column: span 1; grid-row: span 1; }
+            .bento-item:nth-child(1) { grid-column: span 2; }
+            .h-scroll-container { height: auto; }
+            .h-scroll-track { position: relative; overflow-x: auto; padding: 60px 0; }
+            .h-scroll-progress { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-left { padding: 100px 24px; }
+            .section-head { flex-direction: column; align-items: flex-start; gap: 16px; }
+            .section-count { display: none; }
+            .bento-grid { grid-template-columns: 1fr; }
+            .bento-item:nth-child(n) { grid-column: span 1; }
+            .cta-panel { padding: 48px 24px; }
+            .cta-links { flex-direction: column; gap: 16px; }
+            footer { flex-direction: column; gap: 16px; text-align: center; }
+            .cursor-dot, .cursor-ring { display: none; }
+            body { cursor: auto; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<!-- BACKGROUND CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- PRELOADER -->
+<div id="preloader">
+    <div class="loader-core">
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <div class="loader-ring"></div>
+        <div class="loader-eye"></div>
+    </div>
+    <div class="loader-text">INITIALIZING</div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- FIXED SIDEBAR -->
+<nav class="side-nav">
+    <div class="side-logo">KRAKEN</div>
+    <div class="side-dots">
+        <div class="side-dot active" data-section="0"></div>
+        <div class="side-dot" data-section="1"></div>
+        <div class="side-dot" data-section="2"></div>
+        <div class="side-dot" data-section="3"></div>
+        <div class="side-dot" data-section="4"></div>
+    </div>
+    <a href="mailto:jan.lonnqvist@windowslive.com" class="side-contact">CONTACT</a>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+    <!-- HERO -->
+    <section class="hero" data-section="0">
+        <div class="hero-left">
+            <div class="hero-tag">// SENIOR BRAND DESIGNER</div>
+            <h1 class="hero-title">
+                <span class="line"><span>Building</span></span>
+                <span class="line"><span class="accent">Visual Systems</span></span>
+                <span class="line"><span>At Scale</span></span>
+            </h1>
+            <p class="hero-sub">12+ years transforming complex brand narratives into scalable design systems. From crypto to luxury, I make brands unmistakable.</p>
+            <div class="hero-cta">
+                <a href="mailto:jan.lonnqvist@windowslive.com" class="btn btn-primary">Start Conversation</a>
+                <a href="https://definitelynotjan.github.io/Portfolio/" target="_blank" class="btn btn-ghost">View Work</a>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div class="dashboard-panel">
+                <div class="panel-header">
+                    <div class="panel-title">CREDENTIALS</div>
+                    <div class="panel-status">
+                        <span class="status-dot"></span>
+                        VERIFIED
+                    </div>
+                </div>
+                <div class="panel-stats">
+                    <div class="stat-card">
+                        <div class="stat-label">YEARS EXPERIENCE</div>
+                        <div class="stat-value">12<span class="suffix">+</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">MARKETS REACHED</div>
+                        <div class="stat-value">40<span class="suffix">+</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">CAMPAIGNS LED</div>
+                        <div class="stat-value">100<span class="suffix">+</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">BRANDS ELEVATED</div>
+                        <div class="stat-value">50<span class="suffix">+</span></div>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    <span class="panel-tag">Brand Systems</span>
+                    <span class="panel-tag">Motion Design</span>
+                    <span class="panel-tag">Art Direction</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section data-section="1">
+        <div class="section-head">
+            <div>
+                <div class="section-tag reveal">// EXPERIENCE</div>
+                <h2 class="section-title reveal">Career <span class="dim">Timeline</span></h2>
+            </div>
+            <div class="section-count reveal">04</div>
+        </div>
+
+        <div class="h-scroll-container">
+            <div class="h-scroll-track">
+                <div class="h-scroll-content" id="hScrollContent">
+                    <div class="h-card">
+                        <div class="h-card-year">2024 — PRESENT</div>
+                        <div class="h-card-company">GLS Group</div>
+                        <div class="h-card-role">EMEA Design Lead</div>
+                        <div class="h-card-desc">Leading brand design across 40+ countries. Building scalable design systems, establishing brand guidelines, and implementing AI-powered creative workflows.</div>
+                        <div class="h-card-tags">
+                            <span class="h-tag">Brand Systems</span>
+                            <span class="h-tag">Figma</span>
+                            <span class="h-tag">40+ Markets</span>
+                        </div>
+                    </div>
+                    <div class="h-card">
+                        <div class="h-card-year">2021 — 2023</div>
+                        <div class="h-card-company">Rituals</div>
+                        <div class="h-card-role">Campaign & Packaging Designer</div>
+                        <div class="h-card-desc">Art direction for global campaigns including Hammam and Legend of the Dragon. Visual storytelling for luxury retail markets.</div>
+                        <div class="h-card-tags">
+                            <span class="h-tag">Art Direction</span>
+                            <span class="h-tag">Campaigns</span>
+                            <span class="h-tag">Luxury</span>
+                        </div>
+                    </div>
+                    <div class="h-card">
+                        <div class="h-card-year">2021 — 2023</div>
+                        <div class="h-card-company">HelloFresh</div>
+                        <div class="h-card-role">Team Lead, Print</div>
+                        <div class="h-card-desc">Led creative production for BENELUX and France markets. High-volume brand collateral and process optimization. Print-only deliverables.</div>
+                        <div class="h-card-tags">
+                            <span class="h-tag">Team Lead</span>
+                            <span class="h-tag">Production</span>
+                            <span class="h-tag">Print</span>
+                        </div>
+                    </div>
+                    <div class="h-card">
+                        <div class="h-card-year">2013 — 2020</div>
+                        <div class="h-card-company">Helsinki Agencies</div>
+                        <div class="h-card-role">Art Director</div>
+                        <div class="h-card-desc">Cocomms, Lönnberg, Valve. B2B and consumer campaigns. IKEA campaign lead. Full-service agency experience.</div>
+                        <div class="h-card-tags">
+                            <span class="h-tag">IKEA</span>
+                            <span class="h-tag">B2B</span>
+                            <span class="h-tag">Agency</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="h-scroll-progress">
+                <div class="h-scroll-progress-fill" id="hScrollProgress"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY KRAKEN -->
+    <section class="split-section" data-section="2">
+        <div class="split-left">
+            <div class="section-tag">// THE MATCH</div>
+            <h2 class="split-title">Why <span class="gradient">Kraken</span></h2>
+            <p class="split-text">I understand the visual language of trust in financial products. Bold, clean design that builds credibility while pushing creative boundaries.</p>
+        </div>
+        <div class="split-right">
+            <div class="split-item">
+                <div class="split-item-icon">🐙</div>
+                <h3 class="split-item-title">Crypto Native</h3>
+                <p class="split-item-text">I've followed crypto since 2017. I understand the culture and the visual language that resonates with traders and holders alike.</p>
+            </div>
+            <div class="split-item">
+                <div class="split-item-icon">🎬</div>
+                <h3 class="split-item-title">Motion Ready</h3>
+                <p class="split-item-text">After Effects, Cinema 4D, Rive, Lottie. I execute motion myself or collaborate seamlessly with specialized teams.</p>
+            </div>
+            <div class="split-item">
+                <div class="split-item-icon">🔄</div>
+                <h3 class="split-item-title">Systems Thinker</h3>
+                <p class="split-item-text">Visual identity across sub-brands at GLS taught me how to build design systems that maintain consistency at speed.</p>
+            </div>
+            <div class="split-item">
+                <div class="split-item-icon">🌍</div>
+                <h3 class="split-item-title">Remote First</h3>
+                <p class="split-item-text">Years of distributed team experience. Async communication, clear documentation, autonomous delivery.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- MANIFESTO -->
+    <section class="diagonal-section" data-section="3">
+        <div class="diagonal-bg"></div>
+        <div class="diagonal-content">
+            <p class="manifesto-text" id="manifestoText">
+                I build <span class="highlight">visual identities</span> that scale across products, campaigns, and touchpoints.
+                From <span class="highlight">crypto</span> to <span class="highlight">fintech</span>,
+                I simplify <span class="highlight">complex narratives</span> into designs that connect.
+                <span class="highlight">Kraken</span> deserves a creative who thinks in <span class="highlight">systems</span>.
+            </p>
+        </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="bento-section">
+        <div class="section-head">
+            <div>
+                <div class="section-tag reveal">// TOOLKIT</div>
+                <h2 class="section-title reveal">Skills & <span class="dim">Tools</span></h2>
+            </div>
+            <div class="section-count reveal">08</div>
+        </div>
+
+        <div class="bento-grid">
+            <div class="bento-item reveal">
+                <span class="bento-icon">🎨</span>
+                <span class="bento-label">Brand Identity & Systems</span>
+            </div>
+            <div class="bento-item reveal">
+                <span class="bento-icon">⚡</span>
+                <span class="bento-label">Figma</span>
+            </div>
+            <div class="bento-item reveal">
+                <span class="bento-icon">📸</span>
+                <span class="bento-label">Photoshop</span>
+            </div>
+            <div class="bento-item reveal">
+                <span class="bento-icon">✏️</span>
+                <span class="bento-label">Illustrator</span>
+            </div>
+            <div class="bento-item reveal">
+                <span class="bento-icon">🎬</span>
+                <span class="bento-label">After Effects & Motion</span>
+            </div>
+            <div class="bento-item reveal">
+                <span class="bento-icon">🎥</span>
+                <span class="bento-label">Premiere Pro</span>
+            </div>
+            <div class="bento-item reveal">
+                <span class="bento-icon">🧊</span>
+                <span class="bento-label">Cinema 4D</span>
+            </div>
+            <div class="bento-item reveal">
+                <span class="bento-icon">🤖</span>
+                <span class="bento-label">AI Tools & Workflows</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" data-section="4">
+        <div class="cta-panel reveal">
+            <h2 class="cta-title">Release the <span class="gradient">Kraken</span></h2>
+            <p class="cta-sub">Ready to bring brand leadership to your creative team</p>
+            <a href="mailto:jan.lonnqvist@windowslive.com" class="cta-btn">Start Conversation →</a>
+            <div class="cta-links">
+                <a href="https://definitelynotjan.github.io/Portfolio/" target="_blank" class="cta-link">Portfolio</a>
+                <a href="mailto:jan.lonnqvist@windowslive.com" class="cta-link">jan.lonnqvist@windowslive.com</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-left">Jan Lönnqvist × Kraken</div>
+        <div class="footer-right">SENIOR BRAND DESIGNER APPLICATION // 2026</div>
+    </footer>
+
+</main>
+
+<script>
+// Protection
+(function(){
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+        if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C','K'].includes(e.key.toUpperCase())) || (e.ctrlKey && e.key.toUpperCase() === 'U')) {
+            e.preventDefault();
+            return false;
+        }
+    });
+})();
+
+// Global state
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+
+document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+});
+
+// ============================================
+// UNIFIED CANVAS ANIMATION
+// ============================================
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Reinitialize particles on resize
+    particles.forEach(p => {
+        p.x = Math.random() * canvas.width;
+        p.y = Math.random() * canvas.height;
+        p.baseX = p.x;
+        p.baseY = p.y;
+    });
+
+    // Update blob positions
+    blobs.forEach((blob, i) => {
+        const positions = [
+            [0.25, 0.25], [0.75, 0.5], [0.5, 0.75], [0.2, 0.6]
+        ];
+        if (positions[i]) {
+            blob.baseX = canvas.width * positions[i][0];
+            blob.baseY = canvas.height * positions[i][1];
+        }
+    });
+}
+
+// BLOBS - Smooth morphing gradients
+class Blob {
+    constructor(x, y, radius, color) {
+        this.baseX = x;
+        this.baseY = y;
+        this.x = x;
+        this.y = y;
+        this.radius = radius;
+        this.color = color;
+        this.phase = Math.random() * Math.PI * 2;
+        this.speed = 0.0008 + Math.random() * 0.0005;
+    }
+
+    update(time) {
+        this.x = this.baseX + Math.sin(time * this.speed + this.phase) * 80;
+        this.y = this.baseY + Math.cos(time * this.speed * 0.8 + this.phase) * 60;
+
+        // Gentle mouse influence
+        const dx = mouseX - this.x;
+        const dy = mouseY - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 300) {
+            const force = (300 - dist) / 300 * 0.15;
+            this.x -= dx * force;
+            this.y -= dy * force;
+        }
+    }
+
+    draw(ctx) {
+        const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+        gradient.addColorStop(0, this.color);
+        gradient.addColorStop(1, 'transparent');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+const blobs = [
+    new Blob(window.innerWidth * 0.25, window.innerHeight * 0.25, 350, 'rgba(123, 63, 228, 0.35)'),
+    new Blob(window.innerWidth * 0.75, window.innerHeight * 0.5, 300, 'rgba(236, 72, 153, 0.25)'),
+    new Blob(window.innerWidth * 0.5, window.innerHeight * 0.75, 280, 'rgba(34, 211, 238, 0.2)'),
+    new Blob(window.innerWidth * 0.2, window.innerHeight * 0.6, 250, 'rgba(168, 85, 247, 0.25)'),
+];
+
+// PARTICLES - Interactive constellation
+class Particle {
+    constructor() {
+        this.x = Math.random() * window.innerWidth;
+        this.y = Math.random() * window.innerHeight;
+        this.baseX = this.x;
+        this.baseY = this.y;
+        this.vx = 0;
+        this.vy = 0;
+        this.radius = 1.5 + Math.random() * 2;
+        this.color = ['#A855F7', '#22D3EE', '#EC4899'][Math.floor(Math.random() * 3)];
+    }
+
+    update() {
+        // Mouse repulsion
+        const dx = this.x - mouseX;
+        const dy = this.y - mouseY;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < 180 && dist > 0) {
+            const force = (180 - dist) / 180;
+            this.vx += (dx / dist) * force * 0.8;
+            this.vy += (dy / dist) * force * 0.8;
+        }
+
+        // Return to base
+        this.vx += (this.baseX - this.x) * 0.008;
+        this.vy += (this.baseY - this.y) * 0.008;
+
+        // Friction
+        this.vx *= 0.92;
+        this.vy *= 0.92;
+
+        this.x += this.vx;
+        this.y += this.vy;
+    }
+}
+
+const particles = Array.from({ length: 60 }, () => new Particle());
+
+// MAIN ANIMATION LOOP
+function animate(time) {
+    // Clear canvas completely
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw blobs (background layer)
+    blobs.forEach(blob => {
+        blob.update(time);
+        blob.draw(ctx);
+    });
+
+    // Draw particle connections
+    ctx.lineWidth = 1;
+    for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < 120) {
+                const alpha = (1 - dist / 120) * 0.25;
+                ctx.strokeStyle = `rgba(123, 63, 228, ${alpha})`;
+                ctx.beginPath();
+                ctx.moveTo(particles[i].x, particles[i].y);
+                ctx.lineTo(particles[j].x, particles[j].y);
+                ctx.stroke();
+            }
+        }
+    }
+
+    // Draw and update particles
+    particles.forEach(p => {
+        p.update();
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Draw mouse glow
+    const mouseGlow = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 150);
+    mouseGlow.addColorStop(0, 'rgba(123, 63, 228, 0.15)');
+    mouseGlow.addColorStop(1, 'transparent');
+    ctx.fillStyle = mouseGlow;
+    ctx.beginPath();
+    ctx.arc(mouseX, mouseY, 150, 0, Math.PI * 2);
+    ctx.fill();
+
+    requestAnimationFrame(animate);
+}
+
+// ============================================
+// CURSOR
+// ============================================
+const cursorDot = document.getElementById('cursorDot');
+const cursorRing = document.getElementById('cursorRing');
+let ringX = mouseX, ringY = mouseY;
+
+function animateCursor() {
+    cursorDot.style.left = mouseX + 'px';
+    cursorDot.style.top = mouseY + 'px';
+
+    ringX += (mouseX - ringX) * 0.15;
+    ringY += (mouseY - ringY) * 0.15;
+    cursorRing.style.left = ringX + 'px';
+    cursorRing.style.top = ringY + 'px';
+    cursorRing.style.transform = 'translate(-50%, -50%)';
+
+    requestAnimationFrame(animateCursor);
+}
+
+document.querySelectorAll('a, button, .h-card, .bento-item, .stat-card, .side-dot').forEach(el => {
+    el.addEventListener('mouseenter', () => cursorDot.classList.add('hover'));
+    el.addEventListener('mouseleave', () => cursorDot.classList.remove('hover'));
+});
+
+// ============================================
+// INITIALIZATION
+// ============================================
+resize();
+window.addEventListener('resize', resize);
+
+// Preloader
+setTimeout(() => {
+    document.getElementById('preloader').classList.add('done');
+    requestAnimationFrame(animate);
+    requestAnimationFrame(animateCursor);
+}, 2500);
+
+// ============================================
+// UI INTERACTIONS
+// ============================================
+
+// Horizontal scroll
+const hScrollContent = document.getElementById('hScrollContent');
+const hScrollProgress = document.getElementById('hScrollProgress');
+const hScrollContainer = document.querySelector('.h-scroll-container');
+
+if (window.innerWidth > 1024) {
+    const totalScroll = hScrollContent.scrollWidth - window.innerWidth + 240;
+    const containerHeight = totalScroll + window.innerHeight;
+    hScrollContainer.style.height = containerHeight + 'px';
+
+    window.addEventListener('scroll', () => {
+        const containerRect = hScrollContainer.getBoundingClientRect();
+        const progress = Math.min(Math.max(-containerRect.top / (containerHeight - window.innerHeight), 0), 1);
+        hScrollContent.style.transform = `translateX(-${progress * totalScroll}px)`;
+        hScrollProgress.style.width = (progress * 100) + '%';
+    });
+}
+
+// Side nav
+const sideDots = document.querySelectorAll('.side-dot');
+const sections = document.querySelectorAll('[data-section]');
+
+window.addEventListener('scroll', () => {
+    let current = 0;
+    sections.forEach((section, index) => {
+        const rect = section.getBoundingClientRect();
+        if (rect.top < window.innerHeight / 2) current = index;
+    });
+    sideDots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === current);
+    });
+});
+
+sideDots.forEach(dot => {
+    dot.addEventListener('click', () => {
+        const sectionIndex = dot.dataset.section;
+        sections[sectionIndex]?.scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+// Split section reveals
+const splitItems = document.querySelectorAll('.split-item');
+const splitObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), i * 150);
+        }
+    });
+}, { threshold: 0.2 });
+
+splitItems.forEach(item => splitObserver.observe(item));
+
+// Manifesto scroll reveal
+const manifestoText = document.getElementById('manifestoText');
+const manifestoHTML = manifestoText.innerHTML;
+const words = manifestoHTML.split(/\s+/);
+
+manifestoText.innerHTML = words.map(word => {
+    if (word.includes('class="highlight"')) {
+        return word.replace(/<span class="highlight">([^<]*)<\/span>/, '<span class="word highlight">$1</span>');
+    }
+    if (word.includes('<span')) return word;
+    return `<span class="word">${word}</span>`;
+}).join(' ');
+
+const manifestoWords = manifestoText.querySelectorAll('.word');
+
+function updateManifesto() {
+    const rect = manifestoText.getBoundingClientRect();
+    const windowCenter = window.innerHeight / 2;
+    const textCenter = rect.top + rect.height / 2;
+    const progress = 1 - Math.abs(textCenter - windowCenter) / (window.innerHeight * 0.6);
+
+    if (progress > 0) {
+        const activeCount = Math.floor(progress * manifestoWords.length);
+        manifestoWords.forEach((word, i) => {
+            word.classList.toggle('active', i < activeCount);
+        });
+    }
+}
+
+window.addEventListener('scroll', updateManifesto);
+
+// Reveal animations
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), i * 100);
+            revealObserver.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// Stat counter animation
+const statValues = document.querySelectorAll('.stat-value');
+const statObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const el = entry.target;
+            const text = el.textContent;
+            const num = parseInt(text);
+            if (!isNaN(num)) {
+                let current = 0;
+                const suffix = text.includes('+') ? '+' : '';
+                const duration = 1500;
+                const step = num / (duration / 16);
+
+                function count() {
+                    current += step;
+                    if (current < num) {
+                        el.innerHTML = Math.floor(current) + '<span class="suffix">' + suffix + '</span>';
+                        requestAnimationFrame(count);
+                    } else {
+                        el.innerHTML = num + '<span class="suffix">' + suffix + '</span>';
+                    }
+                }
+                count();
+            }
+            statObserver.unobserve(el);
+        }
+    });
+}, { threshold: 0.5 });
+
+statValues.forEach(el => statObserver.observe(el));
+</script>
+
+</body>
+</html>
